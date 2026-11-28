@@ -7,6 +7,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
@@ -28,6 +29,21 @@ public class CreditProcess
 
     @NotBlank
     private String accountNumber;
+
+    @NotBlank
+    private BigDecimal creditAmount;
+
+    @NotBlank
+    private String paymentLength;
+
+    @NotBlank
+    private String creditType;
+
+    @NotBlank
+    private String creditStatus;
+
+    @NotBlank
+    private String purpose;
 
     @Nullable
     private String fileName;
