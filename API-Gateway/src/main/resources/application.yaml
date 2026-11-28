@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: API-Gateway
+
+  cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      discovery:
+        register: false
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: user-service
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/user/**
+            - id: customer-service
+              uri: ${CUSTOMER_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/customer/**
+            - id: backoffice-service
+              uri: ${BACKOFFICE_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/backoffice/**,/api/compliance/**,/api/mailbox/**
+
+server:
+  port: ${SERVER_PORT:8000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

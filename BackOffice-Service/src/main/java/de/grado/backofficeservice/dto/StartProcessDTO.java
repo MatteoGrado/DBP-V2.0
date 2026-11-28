@@ -3,6 +3,7 @@ package de.grado.backofficeservice.dto;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 
@@ -37,5 +38,5 @@ public class StartProcessDTO
     private String purpose;
 
     @Nullable
-    private String fileName;
+    private MultipartFile fileName;
 }

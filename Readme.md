@@ -46,9 +46,10 @@ The architecture emphasizes:
 
 | Microservice | Responsibility | Port |
 |---|---|---|
-| User Service | User management and user-related operations | 8081 |
-| Customer Service | Customer information and customer-related operations | 8082 |
-| BackOffice Service | Internal banking administration and service integration | 8083 |
+| API Gateway | Public entry point for all application API requests | 8000 |
+| User Service | Internal user management service | 8081 |
+| Customer Service | Internal customer information service | 8082 |
+| BackOffice Service | Internal banking administration service | 8083 |
 
 ### Infrastructure Components
 
@@ -151,9 +152,7 @@ docker compose down
 
 | Service | Local URL |
 |---|---|
-| User Service | http://localhost:8081 |
-| Customer Service | http://localhost:8082 |
-| BackOffice Service | http://localhost:8083 |
+| All application APIs | http://localhost:8000 |
 | Consul UI | http://localhost:8500 |
 
 Successful startup requires valid environment configuration and available infrastructure dependencies.

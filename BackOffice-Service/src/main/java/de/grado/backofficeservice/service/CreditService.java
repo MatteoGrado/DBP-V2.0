@@ -7,10 +7,12 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -21,8 +23,6 @@ public class CreditService
     private final WebClient webClient;
 
 
-    //TODO: When a specific file got load up parse it threw a method ta upload via name
-    //TODO: For Download the same I get the name pare it threw to download and done
     @Transactional
     public void createCreditProcess(StartProcessDTO startProcessDTO)
     {
@@ -38,6 +38,14 @@ public class CreditService
         creditProcess.setCreditType(startProcessDTO.getCreditType());
         creditProcess.setPurpose(startProcessDTO.getPurpose());
         creditProcess.setPaymentLength(startProcessDTO.getPaymentLength());
+
+        creditProcess.setFileName(
+                Optional.ofNullable(startProcessDTO.getFileName())
+                        .map(MultipartFile::getOriginalFilename)
+                        .orElse(null)
+        );
+
+        uploadFile(startProcessDTO.getFileName());
 
         creditProcessRepository.save(creditProcess);
     }
@@ -55,8 +63,13 @@ public class CreditService
                 .block(Duration.ofSeconds(5));
     }
 
-    public void uploadFile()
+    public void uploadFile(MultipartFile file)
     {
+        if (file == null || file.isEmpty()) {
+            log.error("File is missing or empty");
+            throw new IllegalArgumentException("File is missing or Empty");
+        }
+        //TODO: upload onto aws s3
     }
 
     public void downloadFile()
