@@ -8,6 +8,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
+
+import java.time.Duration;
 
 @Service
 @RequiredArgsConstructor
@@ -23,14 +26,33 @@ public class CreditService
     @Transactional
     public void createCreditProcess(StartProcessDTO startProcessDTO)
     {
+        StartProcessDTO customer = getCustomer(startProcessDTO.getAccountNumber());
         CreditProcess creditProcess = new CreditProcess();
+
+        creditProcess.setAccountNumber(startProcessDTO.getAccountNumber());
+        creditProcess.setFirstName(startProcessDTO.getFirstName());
+        creditProcess.setLastName(startProcessDTO.getLastName());
+        creditProcess.setDateOfBirth(startProcessDTO.getDateOfBirth());
+        creditProcess.setCreditAmount(startProcessDTO.getCreditAmount());
+        creditProcess.setCreditStatus(startProcessDTO.getCreditStatus());
+        creditProcess.setCreditType(startProcessDTO.getCreditType());
+        creditProcess.setPurpose(startProcessDTO.getPurpose());
+        creditProcess.setPaymentLength(startProcessDTO.getPaymentLength());
 
         creditProcessRepository.save(creditProcess);
     }
-    //return CustomerDTO
-    public void getCustomer(String accountNumber)
+
+    public StartProcessDTO getCustomer(String accountNumber)
     {
-        //TODO: Webclient Request with first and lastname to get Customer
+        return webClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/api/v1/customer/getCustomer/credit/{accountNumber}")
+                        .build(accountNumber))
+                .retrieve()
+                .bodyToMono(StartProcessDTO.class)
+                .switchIfEmpty(Mono.error(
+                        new IllegalStateException("Customer response is empty")))
+                .block(Duration.ofSeconds(5));
     }
 
     public void uploadFile()
