@@ -33,4 +33,6 @@ public class CreditProcessController
         log.info("Updating credit process");
         creditService.updateCreditProcess(accountNumber, startProcessDTO);
     }
+
+    //Add methode to close a CreditProcess
 }

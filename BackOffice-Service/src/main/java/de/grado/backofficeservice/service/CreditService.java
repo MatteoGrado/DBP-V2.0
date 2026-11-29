@@ -84,13 +84,6 @@ public class CreditService
         creditProcessRepository.save(process);
     }
 
-    private void setIfProvided(String value, java.util.function.Consumer<String> setter)
-    {
-        if (value != null && !value.isBlank()) {
-            setter.accept(value);
-        }
-    }
-
     public void closeCreditProcess()
     {
     }
@@ -106,6 +99,13 @@ public class CreditService
                 .switchIfEmpty(Mono.error(
                         new IllegalStateException("Customer response is empty")))
                 .block(Duration.ofSeconds(5));
+    }
+
+    private void setIfProvided(String value, java.util.function.Consumer<String> setter)
+    {
+        if (value != null && !value.isBlank()) {
+            setter.accept(value);
+        }
     }
 
     public void uploadFile(MultipartFile file)
