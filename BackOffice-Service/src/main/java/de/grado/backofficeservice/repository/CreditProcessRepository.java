@@ -9,4 +9,5 @@ import java.util.UUID;
 @Repository
 public interface CreditProcessRepository extends JpaRepository<CreditProcess, UUID>
 {
+    CreditProcess findByAccountNumber(String accountNumber);
 }

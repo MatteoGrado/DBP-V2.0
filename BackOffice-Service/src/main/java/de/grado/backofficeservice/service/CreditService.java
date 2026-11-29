@@ -12,6 +12,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -22,6 +23,11 @@ public class CreditService
     private final CreditProcessRepository creditProcessRepository;
     private final WebClient webClient;
 
+    public List<CreditProcess> getAllCreditProcesses()
+    {
+        log.info("Getting all credit processes");
+        return creditProcessRepository.findAll();
+    }
 
     @Transactional
     public void createCreditProcess(StartProcessDTO startProcessDTO)
@@ -48,6 +54,45 @@ public class CreditService
         uploadFile(startProcessDTO.getFileName());
 
         creditProcessRepository.save(creditProcess);
+    }
+
+    @Transactional
+    public void updateCreditProcess(String accountNumber, StartProcessDTO startProcessDTO)
+    {
+        CreditProcess process = Optional.ofNullable(creditProcessRepository.findByAccountNumber(accountNumber))
+                .orElseThrow(() -> new IllegalStateException(
+                        "Credit process with account number " + accountNumber + " was not found"));
+
+        setIfProvided(startProcessDTO.getFirstName(), process::setFirstName);
+        setIfProvided(startProcessDTO.getLastName(), process::setLastName);
+        setIfProvided(startProcessDTO.getDateOfBirth(), process::setDateOfBirth);
+        setIfProvided(startProcessDTO.getAccountNumber(), process::setAccountNumber);
+        if (startProcessDTO.getCreditAmount() != null) {
+            process.setCreditAmount(startProcessDTO.getCreditAmount());
+        }
+        setIfProvided(startProcessDTO.getPaymentLength(), process::setPaymentLength);
+        setIfProvided(startProcessDTO.getCreditType(), process::setCreditType);
+        setIfProvided(startProcessDTO.getCreditStatus(), process::setCreditStatus);
+        setIfProvided(startProcessDTO.getPurpose(), process::setPurpose);
+
+        MultipartFile file = startProcessDTO.getFileName();
+        if (file != null && !file.isEmpty()) {
+            process.setFileName(file.getOriginalFilename());
+            uploadFile(file);
+        }
+
+        creditProcessRepository.save(process);
+    }
+
+    private void setIfProvided(String value, java.util.function.Consumer<String> setter)
+    {
+        if (value != null && !value.isBlank()) {
+            setter.accept(value);
+        }
+    }
+
+    public void closeCreditProcess()
+    {
     }
 
     public StartProcessDTO getCustomer(String accountNumber)
