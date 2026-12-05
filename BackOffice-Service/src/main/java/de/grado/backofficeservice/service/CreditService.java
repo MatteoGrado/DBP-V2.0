@@ -1,7 +1,9 @@
 package de.grado.backofficeservice.service;
 
 import de.grado.backofficeservice.dto.StartProcessDTO;
+import de.grado.backofficeservice.model.ClosedCreditProcess;
 import de.grado.backofficeservice.model.CreditProcess;
+import de.grado.backofficeservice.repository.ClosedCreditProcessRepository;
 import de.grado.backofficeservice.repository.CreditProcessRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +14,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -21,7 +24,13 @@ public class CreditService
 {
     private final CreditProcessRepository creditProcessRepository;
     private final WebClient webClient;
+    private final ClosedCreditProcessRepository closedCreditProcessRepository;
 
+    public List<CreditProcess> getAllCreditProcesses()
+    {
+        log.info("Getting all credit processes");
+        return creditProcessRepository.findAll();
+    }
 
     @Transactional
     public void createCreditProcess(StartProcessDTO startProcessDTO)
@@ -50,6 +59,47 @@ public class CreditService
         creditProcessRepository.save(creditProcess);
     }
 
+    @Transactional
+    public void updateCreditProcess(String accountNumber, StartProcessDTO startProcessDTO)
+    {
+        CreditProcess process = Optional.ofNullable(creditProcessRepository.findByAccountNumber(accountNumber))
+                .orElseThrow(() -> new IllegalStateException(
+                        "Credit process with account number " + accountNumber + " was not found"));
+
+        setIfProvided(startProcessDTO.getFirstName(), process::setFirstName);
+        setIfProvided(startProcessDTO.getLastName(), process::setLastName);
+        setIfProvided(startProcessDTO.getDateOfBirth(), process::setDateOfBirth);
+        setIfProvided(startProcessDTO.getAccountNumber(), process::setAccountNumber);
+        if (startProcessDTO.getCreditAmount() != null) {
+            process.setCreditAmount(startProcessDTO.getCreditAmount());
+        }
+        setIfProvided(startProcessDTO.getPaymentLength(), process::setPaymentLength);
+        setIfProvided(startProcessDTO.getCreditType(), process::setCreditType);
+        setIfProvided(startProcessDTO.getCreditStatus(), process::setCreditStatus);
+        setIfProvided(startProcessDTO.getPurpose(), process::setPurpose);
+
+        MultipartFile file = startProcessDTO.getFileName();
+        if (file != null && !file.isEmpty()) {
+            process.setFileName(file.getOriginalFilename());
+            uploadFile(file);
+        }
+
+        creditProcessRepository.save(process);
+    }
+
+    @Transactional
+    public void closeCreditProcess(String accountNumber)
+    {
+        CreditProcess process = Optional.ofNullable(creditProcessRepository.findByAccountNumber(accountNumber))
+                .orElseThrow(() -> new IllegalStateException(
+                        "Credit process with account number " + accountNumber + " was not found"));
+
+        ClosedCreditProcess closedCreditProcess = new ClosedCreditProcess();
+        closedCreditProcess.setCreditProcess(process);
+        closedCreditProcessRepository.save(closedCreditProcess);
+        creditProcessRepository.delete(process);
+    }
+
     public StartProcessDTO getCustomer(String accountNumber)
     {
         return webClient.get()
@@ -63,6 +113,13 @@ public class CreditService
                 .block(Duration.ofSeconds(5));
     }
 
+    private void setIfProvided(String value, java.util.function.Consumer<String> setter)
+    {
+        if (value != null && !value.isBlank()) {
+            setter.accept(value);
+        }
+    }
+
     public void uploadFile(MultipartFile file)
     {
         if (file == null || file.isEmpty()) {
@@ -70,9 +127,5 @@ public class CreditService
             throw new IllegalArgumentException("File is missing or Empty");
         }
         //TODO: upload onto aws s3
-    }
-
-    public void downloadFile()
-    {
     }
 }
