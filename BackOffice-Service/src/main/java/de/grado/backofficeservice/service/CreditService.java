@@ -1,7 +1,9 @@
 package de.grado.backofficeservice.service;
 
 import de.grado.backofficeservice.dto.StartProcessDTO;
+import de.grado.backofficeservice.model.ClosedCreditProcess;
 import de.grado.backofficeservice.model.CreditProcess;
+import de.grado.backofficeservice.repository.ClosedCreditProcessRepository;
 import de.grado.backofficeservice.repository.CreditProcessRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ public class CreditService
 {
     private final CreditProcessRepository creditProcessRepository;
     private final WebClient webClient;
+    private final ClosedCreditProcessRepository closedCreditProcessRepository;
 
     public List<CreditProcess> getAllCreditProcesses()
     {
@@ -84,8 +87,17 @@ public class CreditService
         creditProcessRepository.save(process);
     }
 
-    public void closeCreditProcess()
+    @Transactional
+    public void closeCreditProcess(String accountNumber)
     {
+        CreditProcess process = Optional.ofNullable(creditProcessRepository.findByAccountNumber(accountNumber))
+                .orElseThrow(() -> new IllegalStateException(
+                        "Credit process with account number " + accountNumber + " was not found"));
+
+        ClosedCreditProcess closedCreditProcess = new ClosedCreditProcess();
+        closedCreditProcess.setCreditProcess(process);
+        closedCreditProcessRepository.save(closedCreditProcess);
+        creditProcessRepository.delete(process);
     }
 
     public StartProcessDTO getCustomer(String accountNumber)
@@ -115,9 +127,5 @@ public class CreditService
             throw new IllegalArgumentException("File is missing or Empty");
         }
         //TODO: upload onto aws s3
-    }
-
-    public void downloadFile()
-    {
     }
 }

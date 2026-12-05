@@ -3,3 +3,7 @@
 - Der Cache im BackOffice muss Aktuallisiert werden. Am besten wenn ein Customer verändert wird ein Event triggern! Einbau erforderlich!
 
 - Kubernets Deployment cycle aufbauen
+
+- Add Notification Service for CreditProcess
+
+- Advisor(Berater) Model einbauen

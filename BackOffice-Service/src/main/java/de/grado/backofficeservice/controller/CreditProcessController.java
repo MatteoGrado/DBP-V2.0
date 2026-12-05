@@ -6,6 +6,7 @@ import de.grado.backofficeservice.service.CreditService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -34,5 +35,12 @@ public class CreditProcessController
         creditService.updateCreditProcess(accountNumber, startProcessDTO);
     }
 
-    //Add methode to close a CreditProcess
+    @Operation(summary = "Closes an credit Process", description = "This method closes an open credit process and store it in the archive")
+    @PutMapping("/closeCreditProcess/{accountNumber}")
+    public ResponseEntity<String> closeCreditProcess(@PathVariable String accountNumber)
+    {
+        log.info("Closing credit process");
+        creditService.closeCreditProcess(accountNumber);
+        return ResponseEntity.ok("Successfully closed credit process");
+    }
 }
