@@ -6,4 +6,4 @@
 
 - Add Notification Service for CreditProcess
 
-- Advisor(Berater) Model einbauen
+- Add Advisor(Berater) Model to project make the tables in all services sync
