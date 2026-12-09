@@ -8,7 +8,7 @@ import lombok.Data;
 import java.util.UUID;
 
 @Entity
-@Table("advisor")
+@Table(name = "advisor")
 @Data
 public class Advisor
 {
