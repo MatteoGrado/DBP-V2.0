@@ -6,6 +6,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 public class SyncAdvisorComponent
 {
     private final AdvisorRepository advisorRepository;
+    private final KafkaTemplate<String, AdvisorReconciliationDTO> kafkaTemplate;
 
     @KafkaListener(
             topics = "advisor.reconciliation",
@@ -52,5 +54,13 @@ public class SyncAdvisorComponent
         obsolete.removeAll(masterIds);
 
         log.warn("Advisor table is inconsistent. Missing advisors: {}, obsolete advisors: {}", missing, obsolete);
+
+        if (!missing.isEmpty()) {
+            kafkaTemplate.send(
+                    "advisor.missing",
+                    "advisor-reconciliation",
+                    new AdvisorReconciliationDTO(missing)
+            );
+        }
     }
 }
