@@ -3,10 +3,12 @@ package de.grado.customerservice.service;
 import de.grado.customerservice.dto.CreateCustomerRequest;
 import de.grado.customerservice.dto.CustomerComplianceDTO;
 import de.grado.customerservice.model.Account;
+import de.grado.customerservice.model.Advisor;
 import de.grado.customerservice.model.Card;
 import de.grado.customerservice.model.CardType;
 import de.grado.customerservice.model.Customer;
 import de.grado.customerservice.repositorys.AccountRepository;
+import de.grado.customerservice.repositorys.AdvisorRepository;
 import de.grado.customerservice.repositorys.CustomerRepository;
 import io.sentry.Sentry;
 import jakarta.transaction.Transactional;
@@ -23,7 +25,9 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Comparator;
 import java.util.Optional;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -43,17 +47,71 @@ public class CustomerService
 
     private final OcrService ocrService;
     private final CustomerRepository customerRepository;
+    private final AdvisorRepository advisorRepository;
 
-    public List<Customer> getCustomerList(UUID advisorId, boolean admin)
+    public List<Customer> getCustomerList(UUID advisorId)
     {
         log.info("Getting customer list");
-        return admin ? customerRepository.findAll() : customerRepository.findAllByAdvisorId(advisorId);
+        return getCustomersForAdvisor(advisorId);
     }
 
-    public Optional<Customer> findCustomer(UUID id, UUID advisorId, boolean admin)
+    public Optional<Customer> findCustomer(UUID id, UUID advisorId)
     {
         log.info("Getting customer by id: {}", id);
-        return admin ? customerRepository.findById(id) : customerRepository.findByIdAndAdvisorId(id, advisorId);
+        return getCustomersForAdvisor(advisorId).stream()
+                .filter(customer -> Objects.equals(customer.getId(), id))
+                .findFirst();
+    }
+
+    private List<Customer> getCustomersForAdvisor(UUID advisorId)
+    {
+        Optional<Advisor> advisor = advisorRepository.findById(advisorId);
+        if (advisor.isEmpty()) {
+            return customerRepository.findAllByAdvisorId(advisorId);
+        }
+
+        List<Advisor> advisors = advisorRepository.findAll().stream()
+                .sorted(Comparator.comparing(Advisor::getAdvisorId))
+                .toList();
+        int advisorIndex = advisors.indexOf(advisor.get());
+        String configuredRange = advisor.get().getCustomerRange();
+        String customerRange = configuredRange == null || configuredRange.isBlank()
+                ? calculatedRange(advisorIndex, advisors.size()) : configuredRange;
+
+        return customerRepository.findAll().stream()
+                .filter(customer -> isInRange(customer, customerRange))
+                .toList();
+    }
+
+    private static boolean isInRange(Customer customer, String customerRange)
+    {
+        String name = customer.getFirstName() == null || customer.getFirstName().isBlank()
+                ? customer.getLastName() : customer.getFirstName();
+        if (name == null || name.isBlank()) {
+            return false;
+        }
+
+        char initial = normalizeInitial(name);
+        String[] limits = customerRange.trim().toUpperCase(Locale.ROOT).split("\\s*[-–]\\s*");
+        if (limits.length != 2 || limits[0].isBlank() || limits[1].isBlank()) {
+            throw new IllegalArgumentException("Advisor customer range must look like A-G: " + customerRange);
+        }
+        return initial >= limits[0].charAt(0) && initial <= limits[1].charAt(0);
+    }
+
+    private static String calculatedRange(int advisorIndex, int advisorCount)
+    {
+        int lettersPerAdvisor = (int) Math.ceil(26.0 / advisorCount);
+        char first = (char) ('A' + advisorIndex * lettersPerAdvisor);
+        char last = (char) Math.min('Z', first + lettersPerAdvisor - 1);
+        return first + "-" + last;
+    }
+
+    private static char normalizeInitial(String value)
+    {
+        String normalized = Normalizer.normalize(value.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toUpperCase(Locale.ROOT);
+        return normalized.charAt(0);
     }
 
     @Transactional
@@ -202,10 +260,13 @@ public class CustomerService
             throw new IllegalArgumentException("Update request must not be null");
         }
 
-        Optional<Customer> customerResult = findCustomer(id, advisorId, admin);
+        Optional<Customer> customerResult = admin
+                ? customerRepository.findById(id)
+                : findCustomer(id, advisorId);
         if (customerResult.isEmpty()) {
             return Optional.empty();
         }
+
         Customer customer = customerResult.get();
 
         customer.setFirstName(request.getFirstName());

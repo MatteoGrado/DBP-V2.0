@@ -1,9 +1,8 @@
-- In dem Customer-Service werden alle Kunden von Admin gesehen das muss ich noch so anpassen das die Kunden passend auf die User also die keycloack user gefiltert und aufgeteilt werden.
-
 - Der Cache im BackOffice muss Aktuallisiert werden. Am besten wenn ein Customer verändert wird ein Event triggern! Einbau erforderlich!
 
-- Kubernets Deployment cycle aufbauen
+- Kubernetes Deployment cycle aufbauen
 
 - Add Notification Service for CreditProcess
 
-- Add Advisor(Berater) Model to project make the tables in all services sync
+- In Customer Service where return admin ? customerRepository... is wirtten I need to sort the customer to the advisors. I wan't to sort by First letter of first and last name of customer to advisor
+  - So Matteo is M -> advisorRange(G-L) so he gets my account sorted in his view

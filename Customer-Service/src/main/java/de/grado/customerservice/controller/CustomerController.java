@@ -28,15 +28,14 @@ public class CustomerController
     @GetMapping("/getCustomerList")
     public ResponseEntity<List<Customer>> getCustomerList(Authentication authentication)
     {
-        List<Customer> customers = customerService.getCustomerList(currentUserId(authentication),
-                isAdmin(authentication));
+        List<Customer> customers = customerService.getCustomerList(currentUserId(authentication));
         return ResponseEntity.ok(customers);
     }
 
     @GetMapping("/getCustomer/{id}")
     public ResponseEntity<Customer> getCustomer(@PathVariable UUID id, Authentication authentication)
     {
-        return customerService.findCustomer(id, currentUserId(authentication), isAdmin(authentication))
+        return customerService.findCustomer(id, currentUserId(authentication))
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
