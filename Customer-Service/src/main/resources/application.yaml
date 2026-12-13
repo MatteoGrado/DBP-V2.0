@@ -2,6 +2,11 @@ spring:
   application:
     name: Customer-Service
 
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
+    consumer:
+      group-id: customer-service
+
   datasource:
     url: jdbc:postgresql://${DB_HOST:customer-db}:${DB_PORT:5432}/${POSTGRES_CUSTOMER_DB:customer-db}
     username: ${POSTGRES_CUSTOMER_USER:DB_Admin}

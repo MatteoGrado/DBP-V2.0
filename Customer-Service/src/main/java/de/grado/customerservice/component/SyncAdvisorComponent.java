@@ -11,9 +11,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Collections;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Component
@@ -23,20 +23,30 @@ public class SyncAdvisorComponent
 {
     private final AdvisorRepository advisorRepository;
     private final KafkaTemplate<String, AdvisorReconciliationDTO> kafkaTemplate;
+    private Set<UUID> lastPublishedAdvisorIds = Collections.emptySet();
 
-    @Scheduled(fixedRate = 1, timeUnit = TimeUnit.DAYS)
-    public void syncAdvisor()
+    @Scheduled(fixedRateString = "${advisor.sync.interval-ms:10000}")
+    public synchronized void syncAdvisor()
     {
         Set<UUID> advisorIds = advisorRepository.findAll()
                 .stream()
                 .map(Advisor::getAdvisorId)
+                .filter(id -> id != null)
                 .collect(Collectors.toSet());
+
+        // An empty source table is a valid initial state. Do not emit an event
+        // until an advisor exists, and do not repeatedly emit the same set.
+        if (advisorIds.isEmpty() || advisorIds.equals(lastPublishedAdvisorIds)) {
+            return;
+        }
 
         kafkaTemplate.send(
                 "advisor.reconciliation",
                 "advisor-master",
                 new AdvisorReconciliationDTO(advisorIds)
         );
+        lastPublishedAdvisorIds = Set.copyOf(advisorIds);
+        log.info("Published advisor reconciliation for {} advisor(s)", advisorIds.size());
     }
 
     /**

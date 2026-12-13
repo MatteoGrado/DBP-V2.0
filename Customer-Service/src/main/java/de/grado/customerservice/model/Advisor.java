@@ -20,4 +20,5 @@ public class Advisor
     private String advisorPhone;
 
     private String customerRange;
+    private String role;
 }
