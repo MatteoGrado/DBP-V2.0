@@ -1,6 +1,8 @@
 package de.grado.customerservice.integration;
 
 import de.grado.customerservice.model.Customer;
+import de.grado.customerservice.model.Advisor;
+import de.grado.customerservice.repositorys.AdvisorRepository;
 import de.grado.customerservice.repositorys.CustomerRepository;
 import de.grado.customerservice.config.TestSecurityConfiguration;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,10 +49,14 @@ class CustomerControllerIntegrationTest
     @Autowired
     private CustomerRepository customerRepository;
 
+    @Autowired
+    private AdvisorRepository advisorRepository;
+
     @BeforeEach
     void cleanDatabase()
     {
         customerRepository.deleteAll();
+        advisorRepository.deleteAll();
     }
 
     @Test
@@ -79,6 +85,7 @@ class CustomerControllerIntegrationTest
     @Test
     void adminCanSeeAllCustomers() throws Exception
     {
+        advisorRepository.save(advisor(ADVISOR_ID, "A-Z"));
         customerRepository.save(customer("Assigned", ADVISOR_ID));
         customerRepository.save(customer("Other", OTHER_ADVISOR_ID));
 
@@ -111,6 +118,14 @@ class CustomerControllerIntegrationTest
         customer.setLastName("Customer");
         customer.setAdvisorId(advisorId);
         return customer;
+    }
+
+    private static Advisor advisor(UUID advisorId, String range)
+    {
+        Advisor advisor = new Advisor();
+        advisor.setAdvisorId(advisorId);
+        advisor.setCustomerRange(range);
+        return advisor;
     }
 
 }

@@ -1,7 +1,9 @@
 package de.grado.customerservice.unit;
 
 import de.grado.customerservice.dto.CreateCustomerRequest;
+import de.grado.customerservice.model.Advisor;
 import de.grado.customerservice.model.Customer;
+import de.grado.customerservice.repositorys.AdvisorRepository;
 import de.grado.customerservice.repositorys.CustomerRepository;
 import de.grado.customerservice.service.CustomerService;
 import de.grado.customerservice.service.OcrService;
@@ -29,6 +31,9 @@ class CustomerServiceTest
     private CustomerRepository customerRepository;
 
     @Mock
+    private AdvisorRepository advisorRepository;
+
+    @Mock
     private OcrService ocrService;
 
     @InjectMocks
@@ -39,17 +44,20 @@ class CustomerServiceTest
     {
         List<Customer> customers = List.of(customer(ADVISOR_ID));
         when(customerRepository.findAllByAdvisorId(ADVISOR_ID)).thenReturn(customers);
-        assertSame(customers, customerService.getCustomerList(ADVISOR_ID, false));
+        assertSame(customers, customerService.getCustomerList(ADVISOR_ID));
         verify(customerRepository).findAllByAdvisorId(ADVISOR_ID);
         verify(customerRepository, never()).findAll();
     }
 
     @Test
-    void adminCanSeeAllCustomers()
+    void advisorSeesCustomersFromItsCustomerRange()
     {
         List<Customer> customers = List.of(customer(ADVISOR_ID), customer(OTHER_ADVISOR_ID));
+        Advisor advisor = advisor(ADVISOR_ID, "A-Z");
+        when(advisorRepository.findById(ADVISOR_ID)).thenReturn(Optional.of(advisor));
+        when(advisorRepository.findAll()).thenReturn(List.of(advisor));
         when(customerRepository.findAll()).thenReturn(customers);
-        assertSame(customers, customerService.getCustomerList(ADVISOR_ID, true));
+        assertEquals(customers, customerService.getCustomerList(ADVISOR_ID));
         verify(customerRepository).findAll();
         verify(customerRepository, never()).findAllByAdvisorId(any());
     }
@@ -58,10 +66,10 @@ class CustomerServiceTest
     void advisorCannotFindAnotherAdvisorsCustomer()
     {
         UUID customerId = UUID.randomUUID();
-        when(customerRepository.findByIdAndAdvisorId(customerId, ADVISOR_ID)).thenReturn(Optional.empty());
-        assertTrue(customerService.findCustomer(customerId, ADVISOR_ID, false).isEmpty());
-        verify(customerRepository).findByIdAndAdvisorId(customerId, ADVISOR_ID);
-        verify(customerRepository, never()).findById(customerId);
+        when(advisorRepository.findById(ADVISOR_ID)).thenReturn(Optional.empty());
+        when(customerRepository.findAllByAdvisorId(ADVISOR_ID)).thenReturn(List.of());
+        assertTrue(customerService.findCustomer(customerId, ADVISOR_ID).isEmpty());
+        verify(customerRepository).findAllByAdvisorId(ADVISOR_ID);
     }
 
     @Test
@@ -77,7 +85,6 @@ class CustomerServiceTest
     void unauthorizedAdvisorCannotUpdateCustomer()
     {
         UUID customerId = UUID.randomUUID();
-        when(customerRepository.findByIdAndAdvisorId(customerId, ADVISOR_ID)).thenReturn(Optional.empty());
         assertTrue(customerService.updateCustomer(customerId, request(ADVISOR_ID), ADVISOR_ID, false).isEmpty());
         verify(customerRepository, never()).save(any());
     }
@@ -87,7 +94,9 @@ class CustomerServiceTest
     {
         UUID customerId = UUID.randomUUID();
         Customer customer = customer(ADVISOR_ID);
-        when(customerRepository.findByIdAndAdvisorId(customerId, ADVISOR_ID)).thenReturn(Optional.of(customer));
+        customer.setId(customerId);
+        when(advisorRepository.findById(ADVISOR_ID)).thenReturn(Optional.empty());
+        when(customerRepository.findAllByAdvisorId(ADVISOR_ID)).thenReturn(List.of(customer));
         when(customerRepository.save(any(Customer.class))).thenAnswer(invocation -> invocation.getArgument(0));
         Optional<Customer> result = customerService.updateCustomer(customerId, request(OTHER_ADVISOR_ID), ADVISOR_ID, false);
         assertTrue(result.isPresent());
@@ -103,6 +112,21 @@ class CustomerServiceTest
         when(customerRepository.save(any(Customer.class))).thenAnswer(invocation -> invocation.getArgument(0));
         customerService.updateCustomer(customerId, request(OTHER_ADVISOR_ID), ADVISOR_ID, true);
         assertEquals(OTHER_ADVISOR_ID, customer.getAdvisorId());
+    }
+
+    @Test
+    void advisorOnlySeesCustomersFromItsCustomerRange()
+    {
+        Customer inRange = customer(OTHER_ADVISOR_ID);
+        inRange.setFirstName("Anna");
+        Customer outsideRange = customer(OTHER_ADVISOR_ID);
+        outsideRange.setFirstName("Matteo");
+        Advisor advisor = advisor(ADVISOR_ID, "A-G");
+        when(advisorRepository.findById(ADVISOR_ID)).thenReturn(Optional.of(advisor));
+        when(advisorRepository.findAll()).thenReturn(List.of(advisor));
+        when(customerRepository.findAll()).thenReturn(List.of(inRange, outsideRange));
+
+        assertEquals(List.of(inRange), customerService.getCustomerList(ADVISOR_ID));
     }
 
     @Test
@@ -130,5 +154,13 @@ class CustomerServiceTest
         request.setLastName("Grado");
         request.setDateOfBirth("2003-10-18");
         return request;
+    }
+
+    private static Advisor advisor(UUID advisorId, String range)
+    {
+        Advisor advisor = new Advisor();
+        advisor.setAdvisorId(advisorId);
+        advisor.setCustomerRange(range);
+        return advisor;
     }
 }
