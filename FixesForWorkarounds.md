@@ -6,3 +6,5 @@
 
 - In Customer Service where return admin ? customerRepository... is wirtten I need to sort the customer to the advisors. I wan't to sort by First letter of first and last name of customer to advisor
   - So Matteo is M -> advisorRange(G-L) so he gets my account sorted in his view
+
+- Return types shouldn't be the actual models
