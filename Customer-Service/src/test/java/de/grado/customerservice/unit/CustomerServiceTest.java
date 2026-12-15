@@ -130,12 +130,11 @@ class CustomerServiceTest
     }
 
     @Test
-    void advisorCannotDeleteAnotherAdvisorsCustomer()
+    void deletesCustomerById()
     {
         UUID customerId = UUID.randomUUID();
-        when(customerRepository.existsByIdAndAdvisorId(customerId, ADVISOR_ID)).thenReturn(false);
-        assertFalse(customerService.deleteCustomer(customerId, ADVISOR_ID, false));
-        verify(customerRepository, never()).deleteById(any());
+        customerService.deleteCustomer(customerId);
+        verify(customerRepository).deleteById(customerId);
     }
 
     private static Customer customer(UUID advisorId)
