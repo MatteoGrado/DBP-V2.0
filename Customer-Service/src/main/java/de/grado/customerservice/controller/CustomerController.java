@@ -1,7 +1,7 @@
 package de.grado.customerservice.controller;
 
-import de.grado.customerservice.dto.CreateCustomerRequest;
-import de.grado.customerservice.dto.CustomerComplianceDTO;
+import de.grado.customerservice.dto.request.CreateCustomerRequest;
+import de.grado.customerservice.dto.request.CustomerComplianceDTO;
 import de.grado.customerservice.model.Customer;
 import de.grado.customerservice.service.CustomerService;
 import io.swagger.v3.oas.annotations.Operation;

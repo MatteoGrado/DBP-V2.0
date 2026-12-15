@@ -1,7 +1,7 @@
 package de.grado.customerservice.service;
 
-import de.grado.customerservice.dto.CreateCustomerRequest;
-import de.grado.customerservice.dto.CustomerComplianceDTO;
+import de.grado.customerservice.dto.request.CreateCustomerRequest;
+import de.grado.customerservice.dto.request.CustomerComplianceDTO;
 import de.grado.customerservice.model.Account;
 import de.grado.customerservice.model.Card;
 import de.grado.customerservice.model.CardType;

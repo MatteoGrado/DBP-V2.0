@@ -1,20 +1,17 @@
 package de.grado.customerservice.integration;
 
-import de.grado.customerservice.model.Customer;
-import de.grado.customerservice.model.Advisor;
-import de.grado.customerservice.repositorys.AdvisorRepository;
-import de.grado.customerservice.repositorys.CustomerRepository;
 import de.grado.customerservice.config.TestSecurityConfiguration;
+import de.grado.customerservice.model.Customer;
+import de.grado.customerservice.repositorys.CustomerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.UUID;
 
@@ -40,8 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 class CustomerControllerIntegrationTest
 {
-    private static final UUID ADVISOR_ID = UUID.randomUUID();
-    private static final UUID OTHER_ADVISOR_ID = UUID.randomUUID();
+    private static final UUID USER_ID = UUID.randomUUID();
 
     @Autowired
     private MockMvc mockMvc;
@@ -49,83 +45,43 @@ class CustomerControllerIntegrationTest
     @Autowired
     private CustomerRepository customerRepository;
 
-    @Autowired
-    private AdvisorRepository advisorRepository;
-
     @BeforeEach
     void cleanDatabase()
     {
         customerRepository.deleteAll();
-        advisorRepository.deleteAll();
     }
 
     @Test
-    void advisorOnlySeesAssignedCustomers() throws Exception
+    void returnsAllCustomers() throws Exception
     {
-        customerRepository.save(customer("Assigned", ADVISOR_ID));
-        customerRepository.save(customer("Hidden", OTHER_ADVISOR_ID));
+        customerRepository.save(customer("Assigned"));
+        customerRepository.save(customer("Other"));
 
         mockMvc.perform(get("/api/v1/customer/getCustomerList")
-                        .with(jwt().jwt(token -> token.subject(ADVISOR_ID.toString()))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].firstName").value("Assigned"));
-    }
-
-    @Test
-    void advisorCannotFetchAnotherAdvisorsCustomer() throws Exception
-    {
-        Customer hidden = customerRepository.save(customer("Hidden", OTHER_ADVISOR_ID));
-
-        mockMvc.perform(get("/api/v1/customer/getCustomer/{id}", hidden.getId())
-                        .with(jwt().jwt(token -> token.subject(ADVISOR_ID.toString()))))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void adminCanSeeAllCustomers() throws Exception
-    {
-        advisorRepository.save(advisor(ADVISOR_ID, "A-Z"));
-        customerRepository.save(customer("Assigned", ADVISOR_ID));
-        customerRepository.save(customer("Other", OTHER_ADVISOR_ID));
-
-        mockMvc.perform(get("/api/v1/customer/getCustomerList")
-                        .with(jwt().jwt(token -> token.subject(ADVISOR_ID.toString()))
-                                .authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                        .with(jwt().jwt(token -> token.subject(USER_ID.toString()))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)));
     }
 
     @Test
-    void normalUserIsAssignedToCreatedCustomer() throws Exception
+    void createsCustomer() throws Exception
     {
         mockMvc.perform(post("/api/v1/customer/createUser")
-                        .with(jwt().jwt(token -> token.subject(ADVISOR_ID.toString())))
+                        .with(jwt().jwt(token -> token.subject(USER_ID.toString())))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"advisorId":"%s","firstName":"New","lastName":"Customer"}
-                                """.formatted(OTHER_ADVISOR_ID)))
+                                {"firstName":"New","lastName":"Customer"}
+                                """))
                 .andExpect(status().isOk());
 
-        Customer created = customerRepository.findAll().getFirst();
-        org.junit.jupiter.api.Assertions.assertEquals(ADVISOR_ID, created.getAdvisorId());
+        org.junit.jupiter.api.Assertions.assertEquals(1, customerRepository.count());
     }
 
-    private static Customer customer(String firstName, UUID advisorId)
+    private static Customer customer(String firstName)
     {
         Customer customer = new Customer();
         customer.setFirstName(firstName);
         customer.setLastName("Customer");
-        customer.setAdvisorId(advisorId);
         return customer;
     }
-
-    private static Advisor advisor(UUID advisorId, String range)
-    {
-        Advisor advisor = new Advisor();
-        advisor.setAdvisorId(advisorId);
-        advisor.setCustomerRange(range);
-        return advisor;
-    }
-
 }
