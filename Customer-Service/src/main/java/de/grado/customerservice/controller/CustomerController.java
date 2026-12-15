@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -26,28 +25,23 @@ public class CustomerController
     private final CustomerService customerService;
 
     @GetMapping("/getCustomerList")
-    public ResponseEntity<List<Customer>> getCustomerList(Authentication authentication)
+    public ResponseEntity<List<Customer>> getCustomerList()
     {
-        List<Customer> customers = customerService.getCustomerList(currentUserId(authentication));
+        List<Customer> customers = customerService.getCustomerList();
         return ResponseEntity.ok(customers);
     }
 
     @GetMapping("/getCustomer/{id}")
-    public ResponseEntity<Customer> getCustomer(@PathVariable UUID id, Authentication authentication)
+    public ResponseEntity<Customer> getCustomer(@PathVariable UUID id)
     {
-        return customerService.findCustomer(id, currentUserId(authentication))
+        return customerService.findCustomer(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping("/createUser")
-    public ResponseEntity<String> createCustomer(@RequestBody CreateCustomerRequest request,
-                                                 Authentication authentication)
+    public ResponseEntity<String> createCustomer(@RequestBody CreateCustomerRequest request)
     {
-        UUID authenticatedUserId = currentUserId(authentication);
-        if (!isAdmin(authentication) || request.getAdvisorId() == null) {
-            request.setAdvisorId(authenticatedUserId);
-        }
         customerService.createCustomer(request);
         return ResponseEntity.ok("Customer created successfully");
     }
@@ -61,23 +55,17 @@ public class CustomerController
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<Customer> updateCustomer(@PathVariable UUID id, @RequestBody CreateCustomerRequest request,
-                                                   Authentication authentication)
+    public ResponseEntity<Optional<Customer>> updateCustomer(@PathVariable UUID id, @RequestBody CreateCustomerRequest request)
     {
-        return customerService.updateCustomer(id, request, currentUserId(authentication), isAdmin(authentication))
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        Optional<Customer> updatedCustomer = customerService.updateCustomer(id, request);
+        log.info("Updated customer with {} ", id);
+        return ResponseEntity.ok(updatedCustomer);
     }
 
     @DeleteMapping("delete/{id}")
-    public ResponseEntity<String> deleteCustomer(@PathVariable UUID id, Authentication authentication)
+    public ResponseEntity<String> deleteCustomer(@PathVariable UUID id)
     {
-        boolean deleted = customerService.deleteCustomer(id, currentUserId(authentication), isAdmin(authentication));
-
-        if (!deleted) {
-            return ResponseEntity.notFound().build();
-        }
-
+        customerService.deleteCustomer(id);
         return ResponseEntity.ok("Customer deleted successfully");
     }
 
@@ -95,22 +83,5 @@ public class CustomerController
     {
         log.info("Returned Customer with account {}", accountNumber);
         return customerService.getCustomerByAccount(accountNumber);
-    }
-
-    private UUID currentUserId(Authentication authentication)
-    {
-        try {
-            return UUID.fromString(authentication.getName());
-        } catch (IllegalArgumentException exception) {
-            throw new org.springframework.security.access.AccessDeniedException(
-                    "The authenticated user id must be a UUID", exception);
-        }
-    }
-
-    private boolean isAdmin(Authentication authentication)
-    {
-        return authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN")
-                        || authority.getAuthority().equals("ADMIN"));
     }
 }
