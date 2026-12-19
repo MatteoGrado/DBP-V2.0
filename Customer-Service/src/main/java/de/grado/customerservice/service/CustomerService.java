@@ -2,11 +2,9 @@ package de.grado.customerservice.service;
 
 import de.grado.customerservice.dto.request.CreateCustomerRequest;
 import de.grado.customerservice.dto.request.CustomerComplianceDTO;
-import de.grado.customerservice.model.Account;
-import de.grado.customerservice.model.Card;
-import de.grado.customerservice.model.CardType;
-import de.grado.customerservice.model.Customer;
+import de.grado.customerservice.model.*;
 import de.grado.customerservice.repositorys.AccountRepository;
+import de.grado.customerservice.repositorys.AdvisorRepository;
 import de.grado.customerservice.repositorys.CustomerRepository;
 import io.sentry.Sentry;
 import jakarta.transaction.Transactional;
@@ -18,15 +16,14 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -45,17 +42,24 @@ public class CustomerService
 
     private final OcrService ocrService;
     private final CustomerRepository customerRepository;
+    private final AdvisorRepository advisorRepository;
 
     public List<Customer> getCustomerList()
     {
         log.info("Getting customer list");
-        return customerRepository.findAll();
+
+        return customerRepository.findAll()
+                .stream()
+                .map(this::sortCustomerToAdvisor)
+                .toList();
     }
 
     public Optional<Customer> findCustomer(UUID id)
     {
         log.info("Getting customer by id: {}", id);
-        return customerRepository.findById(id);
+
+        return customerRepository.findById(id)
+                .map(this::sortCustomerToAdvisor);
     }
 
     @Transactional
@@ -245,5 +249,46 @@ public class CustomerService
         return accountRepository
                 .findByAccountNumber(accountNumber)
                 .getCustomer();
+    }
+
+    private Customer sortCustomerToAdvisor(Customer customer)
+    {
+        List<Advisor> advisors = advisorRepository.findAll();
+
+        boolean isWealthCustomer = customer.getAccounts()
+                .stream()
+                .anyMatch(account -> account.getBalance()
+                        .compareTo(BigDecimal.valueOf(500_000)) >= 0);
+
+        List<Advisor> matchingAdvisors = advisors.stream()
+                .filter(advisor -> {
+                    String advisorType = advisor.getAdvisorType();
+
+                    return isWealthCustomer
+                            ? "WealthManager".equals(advisorType)
+                            : !"WealthManager".equals(advisorType);
+                })
+                .toList();
+
+        if (!matchingAdvisors.isEmpty()) {
+
+            boolean alreadyAssigned = matchingAdvisors.stream()
+                    .anyMatch(advisor -> Objects.equals(
+                            advisor.getAdvisorId(),
+                            customer.getAdvisorId()
+                    ));
+
+            if (!alreadyAssigned) {
+                Advisor selectedAdvisor = matchingAdvisors.get(
+                        ThreadLocalRandom.current()
+                                .nextInt(matchingAdvisors.size())
+                );
+
+                customer.setAdvisorId(selectedAdvisor.getAdvisorId());
+                return customerRepository.save(customer);
+            }
+        }
+
+        return customer;
     }
 }

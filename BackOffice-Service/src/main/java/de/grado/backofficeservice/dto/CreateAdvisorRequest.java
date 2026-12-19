@@ -10,5 +10,6 @@ public class CreateAdvisorRequest
     private String advisorPhone;
 
     private String customerRange;
+    private String advisorType;
     private String role;
 }
