@@ -2,6 +2,7 @@ package de.grado.customerservice.unit;
 
 import de.grado.customerservice.dto.request.CreateCustomerRequest;
 import de.grado.customerservice.model.Customer;
+import de.grado.customerservice.repositorys.AdvisorRepository;
 import de.grado.customerservice.repositorys.CustomerRepository;
 import de.grado.customerservice.service.CustomerService;
 import de.grado.customerservice.service.OcrService;
@@ -23,6 +24,9 @@ class CustomerServiceTest
 {
     @Mock
     private CustomerRepository customerRepository;
+
+    @Mock
+    private AdvisorRepository advisorRepository;
 
     @Mock
     private OcrService ocrService;

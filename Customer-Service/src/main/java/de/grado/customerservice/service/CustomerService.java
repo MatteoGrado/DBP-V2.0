@@ -44,6 +44,7 @@ public class CustomerService
     private final CustomerRepository customerRepository;
     private final AdvisorRepository advisorRepository;
 
+    @Transactional
     public List<Customer> getCustomerList()
     {
         log.info("Getting customer list");
@@ -54,6 +55,7 @@ public class CustomerService
                 .toList();
     }
 
+    @Transactional
     public Optional<Customer> findCustomer(UUID id)
     {
         log.info("Getting customer by id: {}", id);
