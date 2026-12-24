@@ -1,3 +1,6 @@
 .idea
 .env
 PROJECT_CONTEXT.md
+.actrc
+.env.act
+.todo

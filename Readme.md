@@ -10,6 +10,23 @@ The platform simulates core banking operations through independently maintainabl
 **Project Type:** Educational & Portfolio Project  
 **Primary Focus:** Java Backend Development · Spring Boot · Microservices
 
+## 🆕 Current Development Status
+
+The latest implementation includes the following features and infrastructure:
+
+- **Advisor management:** The BackOffice Service can list, retrieve, and create advisors through `/api/advisor/**`. Advisor records use UUIDs and include advisor type, role, customer range, and contact information.
+- **Advisor synchronization:** Customer Service and BackOffice Service reconcile advisor IDs asynchronously through Kafka (`advisor.reconciliation` and `advisor.missing`).
+- **Automatic customer assignment:** Customers are assigned to a matching advisor when they are retrieved. Wealth customers with an account balance of at least `500,000` are assigned to `WealthManager` advisors; existing suitable assignments are preserved.
+- **Credit process lifecycle:** Credit processes can be created, listed, updated, and closed. Closing a process archives it as a `ClosedCreditProcess` before removing it from the list of open processes.
+- **Credit notifications:** Approved credit processes are periodically published to Kafka on the `credit_Request` topic for downstream notification processing.
+- **Mailbox management:** The BackOffice Service provides CRUD operations for mailbox entries.
+- **Compliance processing:** Transactions are consumed from Kafka and checked for compliance. High-value or foreign transactions can trigger customer notification events.
+- **Document processing:** Customer authentication can use OCR data extracted through the OCRmyPDF service.
+- **AWS S3 preparation:** The BackOffice Service now provides an AWS SDK S3 client with a configurable region (`AWS_REGION`, default `eu-central-1`) for document storage integrations.
+- **Continuous integration:** GitHub Actions validates pull-request branch rules, runs Maven verification for all services, builds service Docker images, validates Docker Compose, and publishes test reports.
+
+The project is still under active development. Some integrations and production hardening remain work in progress.
+
 ## 🛠️ Technology Stack
 
 | Category | Technologies |
@@ -25,6 +42,7 @@ The platform simulates core banking operations through independently maintainabl
 | Testing | JUnit 5, Mockito, Testcontainers |
 | API Documentation | OpenAPI, Swagger UI |
 | Build Tools | Maven |
+| Additional Services | Elasticsearch, OCRmyPDF, MailHog |
 
 > **Note:** This project is under active development. Some technologies and features are being integrated incrementally.
 
@@ -51,6 +69,8 @@ The architecture emphasizes:
 | Customer Service | Internal customer information service | 8082 |
 | BackOffice Service | Internal banking administration service | 8083 |
 
+All three internal services are exposed through the API Gateway on port `8000`; their individual ports are mainly used for local development and direct service testing.
+
 ### Infrastructure Components
 
 | Component | Purpose |
@@ -61,6 +81,9 @@ The architecture emphasizes:
 | Keycloak | Authentication, authorization, and identity management |
 | HashiCorp Consul | Service registration and discovery |
 | Docker Compose | Local container orchestration |
+| Elasticsearch | Search and indexing infrastructure |
+| OCRmyPDF | OCR processing for uploaded documents |
+| MailHog | Local SMTP testing and mail inspection |
 
 ## 📁 Project Structure
 
@@ -70,13 +93,19 @@ DBP-V2.0/
 ├── User-Service/
 │   └── ...
 │
+├── API-Gateway/
+│   └── ...
+│
 ├── Customer-Service/
 │   └── ...
 │
 ├── BackOffice-Service/
 │   └── ...
 │
-├── .github/
+├── Documentation/
+│   └── architecture-diagram.jpeg
+│
+├── .github/workflows/ci.yml
 │
 ├── compose.yml
 ├── PROJECT_CONTEXT.md
@@ -177,6 +206,21 @@ http://localhost:<service-port>/swagger-ui/index.html
 
 Actual endpoint availability depends on the current service configuration.
 
+### Important API Routes
+
+The API Gateway forwards the following route groups:
+
+| Route group | Target service | Examples |
+|---|---|---|
+| `/api/v1/user/**` | User Service | User and authentication operations |
+| `/api/v1/customer/**` | Customer Service | Customer management and OCR-based authentication |
+| `/api/backoffice/**` | BackOffice Service | Customer overview and credit creation |
+| `/api/advisor/**` | BackOffice Service | Advisor list, lookup, and creation |
+| `/api/compliance/**` | BackOffice Service | Transaction and compliance operations |
+| `/api/mailbox/**` | BackOffice Service | Mailbox CRUD operations |
+
+Credit-process operations are available through `/api/v1/credit/**`, including listing, updating, and closing a process.
+
 ## 🧪 Testing Strategy
 
 DBP-V2.0 uses automated testing to validate application behavior, business logic, and infrastructure integration.
@@ -211,6 +255,15 @@ Execute the test suite:
 
 Integration test coverage is being expanded as development progresses.
 
+### Continuous Integration
+
+The GitHub Actions pipeline runs for pushes to `main` and `Development`, pull requests, and manual workflow dispatches. It currently:
+
+- enforces that only `Development` can be merged into `main`;
+- runs `mvn verify` for User, Customer, and BackOffice Service;
+- builds Docker images for all three services; and
+- validates the Docker Compose configuration.
+
 ## 🔐 Security Architecture
 
 DBP-V2.0 incorporates Spring Security and Keycloak to explore centralized authentication and authorization in a distributed environment.
@@ -231,6 +284,10 @@ The security architecture is designed to separate identity management from indiv
 
 The following improvements are planned as the platform evolves:
 
+- [x] Add advisor management and cross-service advisor synchronization
+- [x] Add credit-process update and archive lifecycle
+- [x] Add API Gateway routing for the application services
+- [x] Establish CI checks for tests, Docker builds, and Compose validation
 - [ ] Expand banking account and transaction management
 - [ ] Improve Kafka-based asynchronous event processing
 - [ ] Extend integration test coverage with Testcontainers
