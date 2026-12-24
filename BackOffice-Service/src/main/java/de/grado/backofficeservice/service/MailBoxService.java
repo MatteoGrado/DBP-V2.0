@@ -1,7 +1,8 @@
 package de.grado.backofficeservice.service;
 
 import de.grado.backofficeservice.component.MailBoxMapper;
-import de.grado.backofficeservice.dto.CreateMailBoxEntryDTO;
+import de.grado.backofficeservice.dto.request.CreateMailBoxEntryDTO;
+import de.grado.backofficeservice.dto.response.MailboxResponseDTO;
 import de.grado.backofficeservice.exceptions.MailBoxNotFoundException;
 import de.grado.backofficeservice.model.Mailbox;
 import de.grado.backofficeservice.repository.MailboxRepository;
@@ -29,13 +30,15 @@ public class MailBoxService
         mailboxRepository.save(mailBoxMapper.toModel(createMailBoxEntryDTO));
     }
 
-    public List<Mailbox> listMailBoxEntries()
+    public List<MailboxResponseDTO> listMailBoxEntries()
     {
         log.info("Listing Mailbox entries.");
-        return mailboxRepository.findAll();
+        return mailboxRepository.findAll().stream()
+                .map(MailboxResponseDTO::from)
+                .toList();
     }
 
-    public Optional<Mailbox> getEntry(UUID id) throws MailBoxNotFoundException
+    public Optional<MailboxResponseDTO> getEntry(UUID id) throws MailBoxNotFoundException
     {
         log.info("Getting Mailbox entry with id: {}", id);
         Optional<Mailbox> mailbox = mailboxRepository.findById(id);
@@ -43,7 +46,7 @@ public class MailBoxService
             log.info("Mailbox entry with id: {} not found.", id);
             throw new MailBoxNotFoundException("No Entry with id: " + id + " found!");
         }
-        return mailbox;
+        return mailbox.map(MailboxResponseDTO::from);
     }
 
     @Transactional

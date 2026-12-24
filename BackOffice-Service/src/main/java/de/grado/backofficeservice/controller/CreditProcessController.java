@@ -1,7 +1,7 @@
 package de.grado.backofficeservice.controller;
 
-import de.grado.backofficeservice.dto.StartProcessDTO;
-import de.grado.backofficeservice.model.CreditProcess;
+import de.grado.backofficeservice.dto.request.StartProcessDTO;
+import de.grado.backofficeservice.dto.response.CreditProcessResponseDTO;
 import de.grado.backofficeservice.service.CreditService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ public class CreditProcessController
 
     @Operation(summary = "Returns all processes", description = "This route returns all credit processes")
     @GetMapping("/getcreditProcessList")
-    public List<CreditProcess> getAllCreditProcesses()
+    public List<CreditProcessResponseDTO> getAllCreditProcesses()
     {
         log.info("Getting all credit processes");
         return creditService.getAllCreditProcesses();

@@ -1,4 +1,4 @@
-package de.grado.backofficeservice.dto;
+package de.grado.backofficeservice.dto.request;
 
 import lombok.Data;
 

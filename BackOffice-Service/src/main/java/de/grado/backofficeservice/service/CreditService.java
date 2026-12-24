@@ -1,6 +1,7 @@
 package de.grado.backofficeservice.service;
 
-import de.grado.backofficeservice.dto.StartProcessDTO;
+import de.grado.backofficeservice.dto.request.StartProcessDTO;
+import de.grado.backofficeservice.dto.response.CreditProcessResponseDTO;
 import de.grado.backofficeservice.model.ClosedCreditProcess;
 import de.grado.backofficeservice.model.CreditProcess;
 import de.grado.backofficeservice.repository.ClosedCreditProcessRepository;
@@ -26,10 +27,12 @@ public class CreditService
     private final WebClient webClient;
     private final ClosedCreditProcessRepository closedCreditProcessRepository;
 
-    public List<CreditProcess> getAllCreditProcesses()
+    public List<CreditProcessResponseDTO> getAllCreditProcesses()
     {
         log.info("Getting all credit processes");
-        return creditProcessRepository.findAll();
+        return creditProcessRepository.findAll().stream()
+                .map(CreditProcessResponseDTO::from)
+                .toList();
     }
 
     @Transactional

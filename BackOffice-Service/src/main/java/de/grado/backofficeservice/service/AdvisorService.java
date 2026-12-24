@@ -1,6 +1,7 @@
 package de.grado.backofficeservice.service;
 
-import de.grado.backofficeservice.dto.CreateAdvisorRequest;
+import de.grado.backofficeservice.dto.request.CreateAdvisorRequest;
+import de.grado.backofficeservice.dto.response.AdvisorResponseDTO;
 import de.grado.backofficeservice.model.Advisor;
 import de.grado.backofficeservice.repository.AdvisorRepository;
 import jakarta.transaction.Transactional;
@@ -19,16 +20,19 @@ public class AdvisorService
 {
     private final AdvisorRepository advisorRepository;
 
-    public List<Advisor> getAdvisorList()
+    public List<AdvisorResponseDTO> getAdvisorList()
     {
         log.info("Getting all advisors");
-        return advisorRepository.findAll();
+        return advisorRepository.findAll().stream()
+                .map(AdvisorResponseDTO::from)
+                .toList();
     }
 
-    public Optional<Advisor> getAdvisorById(UUID advisorId)
+    public Optional<AdvisorResponseDTO> getAdvisorById(UUID advisorId)
     {
         log.info("Getting advisor with id: {}", advisorId);
-        return advisorRepository.findById(advisorId);
+        return advisorRepository.findById(advisorId)
+                .map(AdvisorResponseDTO::from);
     }
 
     @Transactional

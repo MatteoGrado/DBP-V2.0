@@ -1,7 +1,7 @@
 package de.grado.backofficeservice.controller;
 
-import de.grado.backofficeservice.dto.CreateTransactionDTO;
-import de.grado.backofficeservice.model.TempTransaction;
+import de.grado.backofficeservice.dto.request.CreateTransactionDTO;
+import de.grado.backofficeservice.dto.response.TempTransactionResponseDTO;
 import de.grado.backofficeservice.service.TransactionService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class ComplianceController
 
     @Operation(summary = "Lists transactions", description = "Lists all Transactions made by customers")
     @GetMapping("/getTransactionList")
-    public ResponseEntity<List<TempTransaction>> getTransactions()
+    public ResponseEntity<List<TempTransactionResponseDTO>> getTransactions()
     {
         log.info("Return List of all Transactions");
         return ResponseEntity.ok(transactionService.getTempTransactions());
