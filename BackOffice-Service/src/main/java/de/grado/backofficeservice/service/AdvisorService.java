@@ -40,6 +40,7 @@ public class AdvisorService
         advisor.setAdvisorEmail(createAdvisorRequest.getAdvisorEmail());
         advisor.setAdvisorPhone(createAdvisorRequest.getAdvisorPhone());
         advisor.setCustomerRange(createAdvisorRequest.getCustomerRange());
+        advisor.setAdvisorType(createAdvisorRequest.getAdvisorType());
         advisor.setRole(createAdvisorRequest.getRole());
 
         advisorRepository.save(advisor);

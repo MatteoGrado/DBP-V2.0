@@ -1,0 +1,90 @@
+[
+  {
+    "id": "TASK_1",
+    "priority": "LOW",
+    "tags": [],
+    "title": "BackOffice Get Customer from Cache",
+    "description": "Rebuild the Customer List out of the Cache.",
+    "status": "TODO",
+    "date": {
+      "date": {
+        "year": 2026,
+        "month": 12,
+        "day": 24
+      },
+      "time": {
+        "hour": 15,
+        "minute": 0,
+        "second": 34,
+        "nano": 105654000
+      }
+    },
+    "isImported": false
+  },
+  {
+    "id": "TASK_3",
+    "priority": "MEDIUM",
+    "tags": [],
+    "title": "Payment Service",
+    "description": "Create Payment Service where the payment is processed but only on bank side. The Customer can\u0027t see this",
+    "status": "TODO",
+    "date": {
+      "date": {
+        "year": 2026,
+        "month": 12,
+        "day": 24
+      },
+      "time": {
+        "hour": 15,
+        "minute": 2,
+        "second": 19,
+        "nano": 823691000
+      }
+    },
+    "isImported": false
+  },
+  {
+    "id": "TASK_6",
+    "priority": "MEDIUM",
+    "tags": [],
+    "title": "BackOffice Create Immo Market",
+    "description": "Create an Immo Market where the Workers can see the houses flats and so on first and after lets say 7 Days where no worker from the bank made a intention to buy or rent it the bank gives it free to the market and the people outside of the bank can rent or buy it.",
+    "status": "TODO",
+    "date": {
+      "date": {
+        "year": 2026,
+        "month": 12,
+        "day": 24
+      },
+      "time": {
+        "hour": 15,
+        "minute": 7,
+        "second": 4,
+        "nano": 3650000
+      }
+    },
+    "isImported": false
+  },
+  {
+    "id": "TASK_10",
+    "priority": "MEDIUM",
+    "tags": [],
+    "title": "Payment Score",
+    "description": "The Customer has a Score. If the score is high than payment processing or buying process of houses or so can be made faster because the bank knows the customer is trustworthy.",
+    "status": "TODO",
+    "date": {
+      "date": {
+        "year": 2026,
+        "month": 12,
+        "day": 24
+      },
+      "time": {
+        "hour": 15,
+        "minute": 9,
+        "second": 10,
+        "nano": 57495000
+      }
+    },
+    "isImported": false
+  }
+]

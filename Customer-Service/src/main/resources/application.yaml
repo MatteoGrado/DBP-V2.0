@@ -47,6 +47,13 @@ keycloak:
   client-id: user-service
   client-secret: ${CLIENT_SECRET}
 
+aws:
+  s3:
+    region: ${AWS_REGION}
+    bucket-name: ${AWS_S3_BUCKET}
+    access-key: ${AWS_ACCESS_KEY_ID}
+    secret-key: ${AWS_SECRET_ACCESS_KEY}
+
 logging:
   level:
     org.springframework.security: TRACE

@@ -4,14 +4,18 @@ on:
   push:
     branches:
       - main
-      - master
-      - develop
       - Development
   pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -21,10 +25,34 @@ env:
   JAVA_VERSION: '25'
 
 jobs:
+  branch-protection:
+    name: Validate source branch
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate pull request
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          TARGET_BRANCH: ${{ github.base_ref }}
+          SOURCE_BRANCH: ${{ github.head_ref }}
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+        run: |
+          if [[ "$EVENT_NAME" == "pull_request" && "$TARGET_BRANCH" == "main" ]]; then
+            if [[ "$SOURCE_BRANCH" != "Development" || "$SOURCE_REPOSITORY" != "$TARGET_REPOSITORY" ]]; then
+              echo "::error::Only Development can be merged into main."
+              exit 1
+            fi
+          fi
+
+          echo "Branch validation passed."
+
   test:
     name: Test ${{ matrix.service }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    needs: branch-protection
 
     strategy:
       fail-fast: false
@@ -53,12 +81,9 @@ jobs:
       - name: Verify Java installation
         run: java -version
 
-      - name: Make Maven wrapper executable
-        run: chmod +x mvnw
-
       - name: Run Maven verification
         run: |
-          ./mvnw \
+          mvn \
             --batch-mode \
             --no-transfer-progress \
             verify
@@ -97,8 +122,11 @@ jobs:
         run: |
           IMAGE_NAME=$(echo "$SERVICE_NAME" | tr '[:upper:]' '[:lower:]')
 
-          docker build \
+          docker buildx build \
             --tag "dbp-v2-0-${IMAGE_NAME}:${GITHUB_SHA}" \
+            --cache-from "type=gha,scope=${IMAGE_NAME}" \
+            --cache-to "type=gha,mode=max,scope=${IMAGE_NAME}" \
+            --load \
             "./${SERVICE_NAME}"
 
   compose:
@@ -139,3 +167,40 @@ jobs:
 
       - name: Validate Compose configuration
         run: docker compose -f compose.yml config --quiet
+
+  ci-gate:
+    name: CI Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    if: ${{ always() }}
+
+    needs:
+      - branch-protection
+      - test
+      - docker
+      - compose
+
+    steps:
+      - name: Verify pipeline results
+        shell: bash
+        env:
+          BRANCH_RESULT: ${{ needs.branch-protection.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+          DOCKER_RESULT: ${{ needs.docker.result }}
+          COMPOSE_RESULT: ${{ needs.compose.result }}
+        run: |
+          echo "Branch validation: $BRANCH_RESULT"
+          echo "Maven tests: $TEST_RESULT"
+          echo "Docker builds: $DOCKER_RESULT"
+          echo "Docker Compose: $COMPOSE_RESULT"
+
+          if [[ "$BRANCH_RESULT" != "success" ||
+                "$TEST_RESULT" != "success" ||
+                "$DOCKER_RESULT" != "success" ||
+                "$COMPOSE_RESULT" != "success" ]]; then
+            echo "::error::CI pipeline failed. Merge blocked."
+            exit 1
+          fi
+
+          echo "All CI checks passed. Merge allowed."

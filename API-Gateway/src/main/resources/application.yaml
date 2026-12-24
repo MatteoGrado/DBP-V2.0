@@ -23,7 +23,7 @@ spring:
             - id: backoffice-service
               uri: ${BACKOFFICE_SERVICE_URL:http://localhost:8083}
               predicates:
-                - Path=/api/backoffice/**,/api/compliance/**,/api/mailbox/**
+                - Path=/api/backoffice/**,/api/advisor/**,/api/compliance/**,/api/mailbox/**
 
 server:
   port: ${SERVER_PORT:8000}
