@@ -62,6 +62,12 @@ keycloak:
   client-id: ${KEYCLOAK_CLIENT_ID:backoffice-service}
   client-secret: ${KEYCLOAK_CLIENT_SECRET}
 
+aws:
+  s3:
+    # Keep the region configurable for deployed environments while allowing
+    # the service to start when AWS_REGION is not supplied locally.
+    region: ${AWS_REGION:eu-central-1}
+
 logging:
   level:
     org.springframework.security: INFO
