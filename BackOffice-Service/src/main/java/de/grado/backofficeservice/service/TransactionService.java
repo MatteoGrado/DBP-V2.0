@@ -1,6 +1,7 @@
 package de.grado.backofficeservice.service;
 
-import de.grado.backofficeservice.dto.CreateTransactionDTO;
+import de.grado.backofficeservice.dto.request.CreateTransactionDTO;
+import de.grado.backofficeservice.dto.response.TempTransactionResponseDTO;
 import de.grado.backofficeservice.events.CreateTransactionEntry;
 import de.grado.backofficeservice.model.TempTransaction;
 import de.grado.backofficeservice.repository.TempTransactionRepository;
@@ -20,10 +21,12 @@ public class TransactionService
     private final TempTransactionRepository tempTransactionRepository;
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
-    public List<TempTransaction> getTempTransactions()
+    public List<TempTransactionResponseDTO> getTempTransactions()
     {
         log.info("Getting List of temp transactions");
-        return tempTransactionRepository.findAll();
+        return tempTransactionRepository.findAll().stream()
+                .map(TempTransactionResponseDTO::from)
+                .toList();
     }
 
     public UUID createTransaction(CreateTransactionDTO createTransactionDTO)

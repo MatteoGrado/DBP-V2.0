@@ -1,6 +1,6 @@
 package de.grado.backofficeservice.service;
 
-import de.grado.backofficeservice.dto.CustomerDTO;
+import de.grado.backofficeservice.dto.request.CustomerDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;

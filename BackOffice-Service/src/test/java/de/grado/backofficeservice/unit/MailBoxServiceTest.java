@@ -1,7 +1,6 @@
 package de.grado.backofficeservice.unit;
 
-import de.grado.backofficeservice.component.MailBoxMapper;
-import de.grado.backofficeservice.dto.CreateMailBoxEntryDTO;
+import de.grado.backofficeservice.dto.request.CreateMailBoxEntryDTO;
 import de.grado.backofficeservice.exceptions.MailBoxNotFoundException;
 import de.grado.backofficeservice.model.Mailbox;
 import de.grado.backofficeservice.repository.MailboxRepository;

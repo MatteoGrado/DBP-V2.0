@@ -1,8 +1,8 @@
 package de.grado.backofficeservice.controller;
 
-import de.grado.backofficeservice.dto.CreateMailBoxEntryDTO;
+import de.grado.backofficeservice.dto.request.CreateMailBoxEntryDTO;
+import de.grado.backofficeservice.dto.response.MailboxResponseDTO;
 import de.grado.backofficeservice.exceptions.MailBoxNotFoundException;
-import de.grado.backofficeservice.model.Mailbox;
 import de.grado.backofficeservice.service.MailBoxService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +33,7 @@ public class MailboxController
 
     @Operation(summary = "Gets a List of all entries", description = "Returns a list of mailbox entries")
     @GetMapping("/getMailBoxEntryList")
-    public ResponseEntity<Map<String, List<Mailbox>>> listMailBoxEntries()
+    public ResponseEntity<Map<String, List<MailboxResponseDTO>>> listMailBoxEntries()
     {
         log.info("Returned mailbox entries list");
         return ResponseEntity
@@ -45,7 +45,7 @@ public class MailboxController
     public ResponseEntity<Map<String, Object>> getEntryById(@PathVariable UUID id) throws MailBoxNotFoundException
     {
         log.info("Fetching Mailbox entry.");
-        Optional<Mailbox> mailbox = mailBoxService.getEntry(id);
+        Optional<MailboxResponseDTO> mailbox = mailBoxService.getEntry(id);
 
         return ResponseEntity.ok(Map.of("Mailbox", mailbox));
     }

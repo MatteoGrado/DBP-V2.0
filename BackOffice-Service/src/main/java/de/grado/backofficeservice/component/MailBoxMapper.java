@@ -1,6 +1,6 @@
 package de.grado.backofficeservice.component;
 
-import de.grado.backofficeservice.dto.CreateMailBoxEntryDTO;
+import de.grado.backofficeservice.dto.request.CreateMailBoxEntryDTO;
 import de.grado.backofficeservice.model.Mailbox;
 import org.springframework.stereotype.Component;
 

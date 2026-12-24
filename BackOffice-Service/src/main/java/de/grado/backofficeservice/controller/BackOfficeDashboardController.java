@@ -1,7 +1,7 @@
 package de.grado.backofficeservice.controller;
 
-import de.grado.backofficeservice.dto.CustomerDTO;
-import de.grado.backofficeservice.dto.StartProcessDTO;
+import de.grado.backofficeservice.dto.request.CustomerDTO;
+import de.grado.backofficeservice.dto.request.StartProcessDTO;
 import de.grado.backofficeservice.service.BackOfficeService;
 import de.grado.backofficeservice.service.CreditService;
 import io.swagger.v3.oas.annotations.Operation;

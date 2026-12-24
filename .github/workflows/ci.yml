@@ -105,6 +105,8 @@ jobs:
 
     strategy:
       fail-fast: false
+      # Maven Central may rate-limit concurrent dependency resolution.
+      max-parallel: 1
       matrix:
         service:
           - User-Service
