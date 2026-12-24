@@ -4,6 +4,7 @@ import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -19,6 +20,8 @@ public class RealEstate
     private String name;
     private String description;
     private String realEstateType;
+    private LocalDate creationDate;
+    private LocalDate experationDate;
 
     private String address;
     private String zipCode;

@@ -86,5 +86,27 @@
       }
     },
     "isImported": false
+  },
+  {
+    "id": "TASK_15",
+    "priority": "LOW",
+    "tags": [],
+    "title": "ImmoService checkDate",
+    "description": "Write a event send and read method for publishing the house or so on the market after date is expired.",
+    "status": "TODO",
+    "date": {
+      "date": {
+        "year": 2026,
+        "month": 12,
+        "day": 24
+      },
+      "time": {
+        "hour": 21,
+        "minute": 42,
+        "second": 49,
+        "nano": 704920000
+      }
+    },
+    "isImported": false
   }
 ]

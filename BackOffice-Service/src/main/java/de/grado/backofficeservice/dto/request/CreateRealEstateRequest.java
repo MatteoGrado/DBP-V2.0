@@ -3,6 +3,8 @@ package de.grado.backofficeservice.dto.request;
 import jakarta.annotation.Nullable;
 import lombok.Data;
 
+import java.time.LocalDate;
+
 @Data
 public class CreateRealEstateRequest
 {
@@ -10,6 +12,8 @@ public class CreateRealEstateRequest
     private String name;
     private String description;
     private String realEstateType;
+    private LocalDate creationDate;
+    private LocalDate experationDate;
 
     private String address;
     private String zipCode;
