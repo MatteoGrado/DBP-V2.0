@@ -21,6 +21,8 @@ public class ComplianceService
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final WebClient webClient;
 
+    //TODO: Build a Queue where the Transactions are put in to check and one
+    // where the payment process are done
     public void checkTransaction(CreateTransactionEntry transaction)
     {
         log.info("Checking transaction {} for compliance", transaction.transactionId());
